@@ -7,6 +7,7 @@ import {
   Mail,
   Search,
   Settings,
+  SquareTerminal,
 } from "lucide-react";
 import Link from "next/link";
 import {
@@ -21,9 +22,11 @@ import {
 interface SideNavProps {
   explorerOpen: boolean;
   onExplorerToggle: () => void;
+  terminalOpen: boolean;
+  onTerminalToggle: () => void;
 }
 
-export const SideNav = ({ explorerOpen, onExplorerToggle }: SideNavProps) => {
+export const SideNav = ({ explorerOpen, onExplorerToggle, terminalOpen, onTerminalToggle }: SideNavProps) => {
   return (
     <SidebarProvider className="md:min-h-[calc(100vh-44px)] w-full sm:h-full sm:w-auto">
       <Sidebar id="sidenav" className="w-full border-b border-[#333333] bg-[#181818] sm:w-12 sm:border-b-0 sm:border-r">
@@ -95,6 +98,22 @@ export const SideNav = ({ explorerOpen, onExplorerToggle }: SideNavProps) => {
                 <Link href="/" aria-label="Settings" title="Settings">
                   <Settings size={22} strokeWidth={1.5} />
                 </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                className={terminalOpen ? "text-[#cccccc]" : "text-[#858585]"}
+              >
+                <button
+                  type="button"
+                  onClick={onTerminalToggle}
+                  aria-label="Toggle terminal"
+                  aria-expanded={terminalOpen}
+                  title="Terminal"
+                >
+                  <SquareTerminal size={22} strokeWidth={1.5} />
+                </button>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
