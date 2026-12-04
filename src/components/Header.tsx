@@ -1,7 +1,7 @@
 import React from "react";
 import { SiGnubash } from "react-icons/si";
 
-const Header = () => {
+const Header = ({ name }: { name: string }) => {
   return (
     <>
       <section className="flex justify-between px-3 py-2 text-white sm:px-4" id="header">
@@ -13,7 +13,7 @@ const Header = () => {
           </div>
           <div className="flex min-w-0 items-center gap-3">
             <SiGnubash size={28} />
-            <span className="truncate text-lg">Upesh Chalise</span>
+            <span className="truncate text-lg">{name}</span>
           </div>
           {/* <div className="flex gap-1 items-center hover:bg-slate-600 rounded-md flex-1 px-1 w-96 text-lg">
             <CiSearch size={20} />

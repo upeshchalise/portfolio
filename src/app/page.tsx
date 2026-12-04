@@ -6,18 +6,17 @@ import { PostgresqlIcon } from "@/components/icons/postgresql-icon";
 import { ReactIcon } from "@/components/icons/react-icon";
 import { TypescriptIcon } from "@/components/icons/typescript-icon";
 import { Skill } from "@/components/Skill";
+import { getProfile, getSkills } from "@/lib/portfolio-data";
 
-const skills = [
-{icon:JavascriptIcon, name:"Javascript"},
-{icon: TypescriptIcon, name: "Typescript"},
-{icon:ReactIcon, name:"React"},
-{icon:NextjsIcon, name:"Next.js"},
-{icon:NodeIcon, name:"Node.js"},
-{icon:MongodbIcon, name:"Mongodb"},
-{icon:PostgresqlIcon, name:"Postgresql"},
-]
+export const dynamic = "force-dynamic";
 
-export default function Home() {
+const skillIcons: Record<string, React.ComponentType<{ width?: number }>> = {
+  javascript: JavascriptIcon, typescript: TypescriptIcon, react: ReactIcon,
+  nextjs: NextjsIcon, nodejs: NodeIcon, mongodb: MongodbIcon, postgresql: PostgresqlIcon,
+};
+
+export default async function Home() {
+  const [skills, profile] = await Promise.all([getSkills(), getProfile()]);
 
 
   const codes = [
@@ -27,7 +26,7 @@ export default function Home() {
         "Developer",
         " }",
         " from ",
-        '"https://github.com/upeshchalise"',
+        '"' + (profile?.githubUrl ?? "") + '"',
         ";",
       ],
       classNames: [
@@ -51,7 +50,7 @@ export default function Home() {
       ],
     },
     {
-      tokens: ["developer.", "name", " = ", '"Upesh Chalise"', ";"],
+      tokens: ["developer.", "name", " = ", '"' + (profile?.name ?? "Your Name") + '"', ";"],
       classNames: [
         "text-purple-500",
         "text-blue-500",
@@ -61,7 +60,7 @@ export default function Home() {
       ],
     },
     {
-      tokens: ["developer.", "role", " = ", '"Full-stack Developer"', ";"],
+      tokens: ["developer.", "role", " = ", '"' + (profile?.headline ?? "Full-stack Developer") + '"', ";"],
       classNames: [
         "text-purple-500",
         "text-blue-500",
@@ -80,9 +79,10 @@ export default function Home() {
           key="skills"
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 my-2 pl-4"
         >
-          {skills.map(({ name, icon: Icon }) => (
-            <Skill key={name} name={name} icon={Icon} />
-          ))}
+          {skills.map(({ name, iconKey }) => {
+            const Icon = skillIcons[iconKey?.toLowerCase() ?? ""];
+            return Icon ? <Skill key={name} name={name} icon={Icon} /> : <Skill key={name} name={name} />;
+          })}
         </div>,
         "]",
         ";",

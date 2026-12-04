@@ -1,9 +1,12 @@
-import { Projects } from "@/lib/project";
+import { getProjects } from "@/lib/portfolio-data";
 import { Github, Globe } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
-const Project = () => {
+export const dynamic = "force-dynamic";
+
+const Project = async () => {
+  const projectList = await getProjects();
   return (
     <>
       <div className="pl-4 flex flex-col gap-4">
@@ -13,7 +16,7 @@ const Project = () => {
           <span className="text-muted-foreground">= {`[`} </span>
         </div>
         <div className="flex flex-col gap-5">
-          {Projects.map((item) => {
+          {projectList.map((item) => {
             return (
                 <div
                   key={item.id}
@@ -21,12 +24,13 @@ const Project = () => {
                 >
                   <div className="relative h-48 w-full shrink-0 sm:h-64 sm:w-64">
                     <Image
-                      src={item.image}
-                      alt="image of Upesh Chalise portfolio project"
+                      src={item.imageUrl ?? "/portfolio.png"}
+                      alt={`Screenshot of ${item.name}`}
                       className="rounded-l-lg h-full w-full"
                     //   height={500}
                     //   width={500}
-                    layout="fill"
+                    fill
+                    sizes="(max-width: 640px) 100vw, 256px"
                       style={{
                         objectFit: "cover"
                       }}    
@@ -45,12 +49,12 @@ const Project = () => {
                       })}
                     </div>
                     <div className="flex gap-3">
-                      {item.source &&<Link href={item.source} className="flex gap-2 text-muted-foreground">
+                      {item.sourceUrl &&<Link href={item.sourceUrl} className="flex gap-2 text-muted-foreground">
                         <Github /> Source
                       </Link>}
-                      <Link href={item.demo} className="flex gap-2 text-muted-foreground">
+                      {item.demoUrl && <Link href={item.demoUrl} className="flex gap-2 text-muted-foreground">
                         <Globe /> Demo
-                      </Link>
+                      </Link>}
                     </div>
                   </div>
                 </div>

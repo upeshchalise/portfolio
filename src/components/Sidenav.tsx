@@ -20,13 +20,16 @@ import {
 } from "@/components/ui/sidebar";
 
 interface SideNavProps {
+  githubUrl: string | null;
+  linkedinUrl: string | null;
+  email: string | null;
   explorerOpen: boolean;
   onExplorerToggle: () => void;
   terminalOpen: boolean;
   onTerminalToggle: () => void;
 }
 
-export const SideNav = ({ explorerOpen, onExplorerToggle, terminalOpen, onTerminalToggle }: SideNavProps) => {
+export const SideNav = ({ githubUrl, linkedinUrl, email, explorerOpen, onExplorerToggle, terminalOpen, onTerminalToggle }: SideNavProps) => {
   return (
     <SidebarProvider className="md:min-h-[calc(100vh-44px)] w-full sm:h-full sm:w-auto">
       <Sidebar id="sidenav" className="w-full border-b border-[#333333] bg-[#181818] sm:w-12 sm:border-b-0 sm:border-r">
@@ -59,7 +62,7 @@ export const SideNav = ({ explorerOpen, onExplorerToggle, terminalOpen, onTermin
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild className="text-[#858585]">
-                <Link href="https://github.com/upeshchalise" target="_blank" aria-label="Source control" title="Source Control">
+                <Link href={githubUrl ?? "/projects"} target={githubUrl ? "_blank" : undefined} aria-label="Source control" title="Source Control">
                   <GitBranch size={22} strokeWidth={1.5} />
                 </Link>
               </SidebarMenuButton>
@@ -73,7 +76,7 @@ export const SideNav = ({ explorerOpen, onExplorerToggle, terminalOpen, onTermin
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild className="text-[#858585]">
-                <Link href="https://github.com/upeshchalise/portfolio" target="_blank" aria-label="Extensions" title="Extensions">
+                <Link href={githubUrl ? `${githubUrl.replace(/\/$/, "")}/portfolio` : "/projects"} target={githubUrl ? "_blank" : undefined} aria-label="Extensions" title="Extensions">
                   <Blocks size={22} strokeWidth={1.5} />
                 </Link>
               </SidebarMenuButton>
@@ -81,14 +84,14 @@ export const SideNav = ({ explorerOpen, onExplorerToggle, terminalOpen, onTermin
             <li className="hidden flex-1 sm:block" />
             <SidebarMenuItem>
               <SidebarMenuButton asChild className="text-[#858585]">
-                <Link href="https://www.linkedin.com/in/upesh-chalise-ab3b80243/" target="_blank" aria-label="LinkedIn" title="LinkedIn">
+                <Link href={linkedinUrl ?? "/about"} target={linkedinUrl ? "_blank" : undefined} aria-label="LinkedIn" title="LinkedIn">
                   <Linkedin size={22} strokeWidth={1.5} />
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
               <SidebarMenuButton asChild className="text-[#858585]">
-                <Link href="mailto:upeshchalise@gmail.com" aria-label="Contact" title="Contact">
+                <Link href={email ? `mailto:${email}` : "/contact"} aria-label="Contact" title="Contact">
                   <Mail size={22} strokeWidth={1.5} />
                 </Link>
               </SidebarMenuButton>

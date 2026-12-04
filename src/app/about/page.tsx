@@ -1,9 +1,12 @@
-import { Education } from "@/lib/education"
-import { Experince } from "@/lib/experience"
+import { getEducation, getExperience, getProfile } from "@/lib/portfolio-data"
 import { cn } from "@/lib/utils"
 
-const About = () => {
-  const experience = new Date().getFullYear() - 2023;
+export const dynamic = "force-dynamic";
+
+const About = async () => {
+  const [profile, experienceItems, educationItems] = await Promise.all([
+    getProfile(), getExperience(), getEducation(),
+  ]);
     return (
         <>
  <div className="max-w-4xl">
@@ -13,21 +16,8 @@ const About = () => {
         <span className="text-purple-400">introduction </span>
         <span className="text-muted-foreground">= </span>
         <span className="text-orange-400">
-          &quot;Passionate programmer and Full-Stack Developer with <span>{experience}</span>+ years of
-          experience. Achieved a track record of success in developing scalable
-          web applications. Experienced in maintaining and refactoring legacy
-          systems, as well as developing new systems for making initial launch
-          and growth.&quot;
+          &quot;{profile?.introduction ?? "Add your introduction to the profile table in Neon."}&quot;
         </span>
-        <span className="text-muted-foreground">;</span>
-      </div>
-
-      {/* Years of Experience */}
-      <div className="space-y-2">
-        <span className="text-blue-400">const </span>
-        <span className="text-purple-400">yearsOfExperience </span>
-        <span className="text-muted-foreground">= </span>
-        <span className="text-orange-400">2+</span>
         <span className="text-muted-foreground">;</span>
       </div>
 
@@ -40,9 +30,9 @@ const About = () => {
         </div>
 
         <div className="grid gap-4 pl-4">
-          {Experince.map((exp, index) => (
+          {experienceItems.map((exp) => (
             <div
-              key={index}
+              key={exp.id}
               className={cn(
                 "rounded-md border border-transparent p-4",
                 "bg-[#1E293B] hover:border-white"
@@ -50,11 +40,11 @@ const About = () => {
             >
               <h3 className="text-lg font-semibold mb-2">{exp.company}</h3>
               <div className="text-sm text-muted-foreground mb-2">
-                {exp.role} | {exp.time}
+                {exp.role} | {exp.startDate} - {exp.endDate ?? "Present"}
               </div>
               <ul className="list-disc list-inside space-y-1">
-                {exp.description.map((item, i) => (
-                  <li key={i} className="text-sm">
+                {exp.bullets.map((item, i) => (
+                  <li key={`${exp.id}-${i}`} className="text-sm">
                     {item}
                   </li>
                 ))}
@@ -75,9 +65,9 @@ const About = () => {
         </div>
 
         <div className="pl-4 flex flex-col gap-3">
-          {Education.map((edu, index) => (
+          {educationItems.map((edu) => (
             <div
-              key={index}
+              key={edu.id}
               className={cn(
                 "rounded-md border border-transparent p-4",
                 "bg-[#1E293B] hover:border-white"
@@ -85,7 +75,7 @@ const About = () => {
             >
               <h3 className="text-lg font-semibold mb-2">{edu.title}</h3>
               <div className="text-sm text-muted-foreground mb-2">
-                {edu.institute} | {edu.time}
+                {edu.institution} | {edu.startDate} - {edu.endDate ?? "Present"}
               </div>
             </div>
           ))}

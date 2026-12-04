@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import { SidebarWorkspace } from "@/components/SidebarWorkspace";
 import { Navbar } from "@/components/Navbar";
 import { Analytics } from "@vercel/analytics/react"
+import { getEducation, getExperience, getProfile, getProjects, getSkills } from "@/lib/portfolio-data";
 // const geistSans = Geist({
 //   variable: "--font-geist-sans",
 //   subsets: ["latin"],
@@ -15,63 +16,51 @@ import { Analytics } from "@vercel/analytics/react"
 //   subsets: ["latin"],
 // });
 
-export const metadata: Metadata = {
-  title: "Upesh Chalise",
-  description: "Upesh Chalise - full stack developer",
-  keywords:[
-    'upesh chalise',
-    'Upesh Chalise',
-    'upeshchalise',
-    'Upeshchalise - full stack developer',
-    'full-stack',
-    'nodejs',
-    'reactjs',
-  ],
-};
+export const dynamic = "force-dynamic";
 
-export default function RootLayout({
+export async function generateMetadata(): Promise<Metadata> {
+  const profile = await getProfile();
+  const title = profile?.name ?? "Portfolio";
+  const description = profile?.introduction ?? profile?.headline ?? "Portfolio";
+  return {
+    title,
+    description,
+    keywords: [title, profile?.headline ?? "portfolio"],
+    openGraph: { title: `${title}${profile?.headline ? ` - ${profile.headline}` : ""}`, description },
+    twitter: { title, description },
+  };
+}
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const [profile, skills, experience, projects, education] = await Promise.all([
+    getProfile(), getSkills(), getExperience(), getProjects(), getEducation(),
+  ]);
   return (
     <html lang="en">
-      <head>
-      <meta charSet="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <meta name="author" content="Upesh Chalise" />
-      <meta name="copyright" content="Upesh Chalise" />
-      <meta
-            name="description"
-            content={
-              "Upesh Chalise is a 2+ Years Experienced Full Stack Developer. He is a professional developer from Nepal who loves to play around with web apps."
-            }
-          />
-          <meta property="og:title" content="Upesh Chalise - Full Stack Developer" />
-          <meta
-            property="og:description"
-            content={
-              "Upesh Chalise is a 2+ Years Experienced Full Stack Developer. He is a professional developer from Nepal who loves to play around with web apps."
-            }
-          />
-      <meta
-            property="twitter:title"
-            content="Upesh Chalise - Full Stack Developer"
-          />
-          <meta
-            property="twitter:description"
-            content={
-              "Upesh Chalise is a 2+ Years Experienced Full Stack Developer. He is a professional developer from Nepal who loves to play around with web apps."
-            }
-          />
-      </head>
       <body className="font-mono antialiased bg-[#24262B] min-h-screen overflow-x-hidden">
         <div className="flex min-h-screen flex-col">
 
-        <Header />
+        <Header name={profile?.name ?? "Portfolio"} />
 
         <div className="flex flex-1 flex-col sm:flex-row">
-          <SidebarWorkspace />
+          <SidebarWorkspace
+            githubUrl={profile?.githubUrl ?? null}
+            linkedinUrl={profile?.linkedinUrl ?? null}
+            email={profile?.email ?? null}
+            portfolioContext={{
+              name: profile?.name ?? "Portfolio",
+              headline: profile?.headline ?? "",
+              location: profile?.location ?? "",
+              skills: skills.map((skill) => skill.name),
+              experience: experience.map((item) => ({ company: item.company, role: item.role, startDate: item.startDate, endDate: item.endDate, bullets: item.bullets })),
+              projects: projects.map((item) => ({ name: item.name, description: item.description, demoUrl: item.demoUrl })),
+              education: education.map((item) => ({ title: item.title, institution: item.institution, startDate: item.startDate, endDate: item.endDate })),
+            }}
+          />
 
           <main className="min-w-0 flex-1">
             <div className="flex min-w-0 flex-col gap-4 text-white sm:flex-row md:min-h-full">

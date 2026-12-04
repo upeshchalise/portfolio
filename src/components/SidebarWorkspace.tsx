@@ -14,26 +14,44 @@ type TerminalEntry =
   | { type: "command"; command: string; output: string }
   | ({ type: "answer" } & MockAnswer);
 
-const getMockAnswer = (question: string): string => {
+type PortfolioContext = {
+  name: string;
+  headline: string;
+  location: string;
+  skills: string[];
+  experience: { company: string; role: string; startDate: string; endDate: string | null; bullets: string[] }[];
+  projects: { name: string; description: string; demoUrl: string | null }[];
+  education: { title: string; institution: string; startDate: string; endDate: string | null }[];
+};
+
+const escapeHtml = (value: string) => value.replace(/[&<>"']/g, (character) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+}[character] ?? character));
+
+const getMockAnswer = (question: string, data: PortfolioContext): string => {
   const normalizedQuestion = question.toLowerCase();
 
   if (/skill|technology|stack|language/.test(normalizedQuestion)) {
-    return "Upesh works with JavaScript, TypeScript, React, Next.js, Node.js, MongoDB, and PostgreSQL.";
+    return `${escapeHtml(data.name)}'s skills include ${data.skills.map(escapeHtml).join(", ") || "skills listed on the portfolio"}.`;
   }
   if (/experience|work|job|cubit/.test(normalizedQuestion)) {
-    return "Upesh is a Full-Stack Developer at Cubit Inc. He joined as an intern in 2023 and has worked on responsive interfaces, web applications, and PostgreSQL and MongoDB databases.";
+    return data.experience.map((item) => `<strong>${escapeHtml(item.role)}</strong> at ${escapeHtml(item.company)} (${escapeHtml(item.startDate)} – ${escapeHtml(item.endDate ?? "Present")})${item.bullets.length ? `: ${item.bullets.map(escapeHtml).join("; ")}` : ""}`).join("<br>") || "No experience entries are listed yet.";
   }
   if (/project|portfolio|image/.test(normalizedQuestion)) {
-    return 'His projects include this <a href="https://upeshchalise.vercel.app/">Next.js portfolio</a> and <a href="https://image-as-i-want.vercel.app/">Image Things</a>, an image manipulation app built with Next.js, Node.js, and Express.';
+    return data.projects.map((item) => {
+      const name = escapeHtml(item.name);
+      const url = item.demoUrl && /^https?:\/\//i.test(item.demoUrl) ? escapeHtml(item.demoUrl) : null;
+      return `${url ? `<a href="${url}">${name}</a>` : name}: ${escapeHtml(item.description)}`;
+    }).join("<br>") || "No projects are listed yet.";
   }
   if (/education|study|college|degree/.test(normalizedQuestion)) {
-    return "Upesh is pursuing a Bachelor of Computer Application at Samriddhi College, TU (2022–present). He completed high school at Khwopa H.S.S (2019–2021).";
+    return data.education.map((item) => `${escapeHtml(item.title)} at ${escapeHtml(item.institution)} (${escapeHtml(item.startDate)} – ${escapeHtml(item.endDate ?? "Present")})`).join("<br>") || "No education entries are listed yet.";
   }
   if (/contact|email|reach/.test(normalizedQuestion)) {
-    return "You can reach Upesh at upeshchalise@gmail.com or use the Contact page.";
+    return "Use the Contact page to get in touch.";
   }
 
-  return "Upesh Chalise is a Full-Stack Developer from Nepal. Ask me about his skills, experience, projects, education, or how to contact him.";
+  return `${escapeHtml(data.name)}${data.headline ? ` is a ${escapeHtml(data.headline)}` : ""}${data.location ? ` based in ${escapeHtml(data.location)}` : ""}. Ask about skills, experience, projects, education, or contact.`;
 };
 
 const sanitizeResponseHtml = (html: string): string => {
@@ -104,7 +122,17 @@ const getMockTerminalOutput = (command: string): string => {
   }
 };
 
-export const SidebarWorkspace = () => {
+export const SidebarWorkspace = ({
+  githubUrl,
+  linkedinUrl,
+  email,
+  portfolioContext,
+}: {
+  githubUrl: string | null;
+  linkedinUrl: string | null;
+  email: string | null;
+  portfolioContext: PortfolioContext;
+}) => {
   const [explorerOpen, setExplorerOpen] = useState(true);
   const [terminalOpen, setTerminalOpen] = useState(false);
   const [command, setCommand] = useState("");
@@ -123,7 +151,7 @@ export const SidebarWorkspace = () => {
     if (/^\/ask(?:\s|$)/i.test(submittedCommand)) {
       const question = submittedCommand.replace(/^\/ask\s*/i, "").trim();
       if (!question) return;
-      const answer = sanitizeResponseHtml(getMockAnswer(question));
+      const answer = sanitizeResponseHtml(getMockAnswer(question, portfolioContext));
       setTerminalHistory((history) => [
         ...history,
         { type: "answer", question, answer },
@@ -146,6 +174,9 @@ export const SidebarWorkspace = () => {
   return (
     <>
       <SideNav
+        githubUrl={githubUrl}
+        linkedinUrl={linkedinUrl}
+        email={email}
         explorerOpen={explorerOpen}
         onExplorerToggle={() => setExplorerOpen((open) => !open)}
         terminalOpen={terminalOpen}
@@ -173,18 +204,18 @@ export const SidebarWorkspace = () => {
             </button>
           </header>
           <div className="flex-1 overflow-auto p-4 font-mono text-sm">
-            <p><span className="text-[#4ec9b0]">upesh@portfolio</span><span className="text-[#858585]">:</span><span className="text-[#569cd6]">~</span><span className="text-[#cccccc]">$</span> Welcome to my portfolio.</p>
+            <p><span className="text-[#4ec9b0]">{portfolioContext.name.toLowerCase().replace(/\s+/g, "-")}@portfolio</span><span className="text-[#858585]">:</span><span className="text-[#569cd6]">~</span><span className="text-[#cccccc]">$</span> Welcome to my portfolio.</p>
             <p className="mt-1 text-[#858585]">Use terminal commands, or type /ask followed by a question to ask my portfolio agent about me.</p>
             {terminalHistory.map((entry, index) => (
               <div className="mt-3 space-y-1" key={`${entry.type}-${index}`}>
                 {entry.type === "command" ? (
                   <>
-                    <p><span className="text-[#4ec9b0]">upesh@portfolio</span><span className="text-[#858585]">:</span><span className="text-[#569cd6]">~</span><span className="text-[#cccccc]">$</span> {entry.command}</p>
+                    <p><span className="text-[#4ec9b0]">{portfolioContext.name.toLowerCase().replace(/\s+/g, "-")}@portfolio</span><span className="text-[#858585]">:</span><span className="text-[#569cd6]">~</span><span className="text-[#cccccc]">$</span> {entry.command}</p>
                     {entry.output && <p className="whitespace-pre-wrap text-[#cccccc]">{entry.output}</p>}
                   </>
                 ) : (
                   <>
-                    <p><span className="text-[#4ec9b0]">upesh@portfolio</span><span className="text-[#858585]">:</span><span className="text-[#569cd6]">~</span><span className="text-[#cccccc]">$</span> /ask {entry.question}</p>
+                    <p><span className="text-[#4ec9b0]">{portfolioContext.name.toLowerCase().replace(/\s+/g, "-")}@portfolio</span><span className="text-[#858585]">:</span><span className="text-[#569cd6]">~</span><span className="text-[#cccccc]">$</span> /ask {entry.question}</p>
                     <div
                       className="terminal-ai-response whitespace-pre-wrap text-[#ce9178] [&_a]:text-[#3794ff] [&_a]:underline [&_a]:underline-offset-2 [&_blockquote]:border-l [&_blockquote]:border-[#858585] [&_blockquote]:pl-3 [&_code]:rounded [&_code]:bg-[#2d2d2d] [&_code]:px-1 [&_li]:ml-5 [&_li]:list-disc [&_ol]:list-decimal [&_p]:my-1 [&_pre]:overflow-x-auto [&_pre]:rounded [&_pre]:bg-[#252526] [&_pre]:p-2 [&_strong]:font-bold [&_ul]:my-1"
                       dangerouslySetInnerHTML={{ __html: entry.answer }}
@@ -195,7 +226,7 @@ export const SidebarWorkspace = () => {
             ))}
             <form onSubmit={submitCommand} className="mt-3 flex items-center gap-2">
               <label htmlFor="terminal-command" className="shrink-0">
-                <span className="text-[#4ec9b0]">upesh@portfolio</span><span className="text-[#858585]">:</span><span className="text-[#569cd6]">~</span><span className="text-[#cccccc]">$</span>
+                <span className="text-[#4ec9b0]">{portfolioContext.name.toLowerCase().replace(/\s+/g, "-")}@portfolio</span><span className="text-[#858585]">:</span><span className="text-[#569cd6]">~</span><span className="text-[#cccccc]">$</span>
               </label>
               <input
                 ref={terminalInputRef}
